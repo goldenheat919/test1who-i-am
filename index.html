@@ -1,0 +1,2174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>雾中我 — AI游戏人格探索</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700&family=LXGW+WenKai:wght@400;700&family=Playfair+Display:wght@600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F5F0EA;
+      --surface: #FFFFFF;
+      --surface-alt: #FBF8F4;
+      --surface-hover: #F0EBE3;
+      --surface-warm: #FFF8F0;
+      --surface-warm-hover: #FFF0E0;
+      --border: #E0D8CC;
+      --border-hover: #C8BFB2;
+      --border-accent: rgba(196, 92, 60, 0.25);
+      --text: #2C2418;
+      --text-secondary: #6B5E4F;
+      --text-tertiary: #9B8E7E;
+      --accent: #C45C3C;
+      --accent-hover: #D4724F;
+      --accent-secondary: #2C7A5F;
+      --accent-warm: #E89830;
+      --bg-rgb: 245, 240, 234;
+      --accent-rgb: 196, 92, 60;
+      --accent-secondary-rgb: 44, 122, 95;
+      --accent-warm-rgb: 232, 152, 48;
+      --success: #2C7A5F;
+      --error: #C4392C;
+      --warning: #E89830;
+      --white: #FFFFFF;
+    }
+
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    [id] {
+      scroll-margin-top: 80px;
+    }
+
+    body {
+      font-family: 'DM Sans', 'Noto Sans SC', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      letter-spacing: 0.02em;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 32px;
+    }
+
+    .container-narrow {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 0 32px;
+    }
+
+    .section-padding {
+      padding: 96px 0;
+    }
+
+    .hero-h1 {
+      font-family: 'Playfair Display', 'Noto Serif SC', serif;
+      font-size: 3.75rem;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      text-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+
+    .section-h2 {
+      font-family: 'Playfair Display', 'Noto Serif SC', serif;
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .h3 {
+      font-family: 'DM Sans', 'Noto Sans SC', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+      line-height: 1.4;
+      color: var(--text);
+    }
+
+    .body-large {
+      font-size: 1.125rem;
+      line-height: 1.7;
+      color: var(--text-secondary);
+    }
+
+    .label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      line-height: 1.5;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .accent-text {
+      font-family: 'LXGW WenKai', 'Noto Serif SC', serif;
+      color: var(--accent);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 28px;
+      border-radius: 12px;
+      font-family: 'DM Sans', 'Noto Sans SC', sans-serif;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      border: none;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--white);
+      box-shadow: 0 2px 8px rgba(var(--accent-rgb), 0.2);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      box-shadow: 0 4px 16px rgba(var(--accent-rgb), 0.3);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0) scale(0.97);
+      box-shadow: 0 1px 4px rgba(var(--accent-rgb), 0.2);
+    }
+
+    .btn-primary:focus-visible {
+      outline: 2px solid var(--accent-hover);
+      outline-offset: 3px;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover {
+      color: var(--text);
+      border-color: var(--border-hover);
+      background: var(--surface-hover);
+    }
+
+    .btn-ghost:active {
+      background: var(--surface-alt);
+    }
+
+    .btn-ghost:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .btn-warm {
+      background: var(--surface-warm);
+      color: var(--accent);
+      border: 1px solid rgba(var(--accent-rgb), 0.15);
+    }
+
+    .btn-warm:hover {
+      background: var(--surface-warm-hover);
+      border-color: rgba(var(--accent-rgb), 0.3);
+      box-shadow: 0 2px 8px rgba(var(--accent-rgb), 0.1);
+    }
+
+    .btn-warm:active {
+      background: var(--surface-warm);
+    }
+
+    .btn-warm:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .btn-lg {
+      padding: 16px 36px;
+      font-size: 1rem;
+      border-radius: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .card:hover {
+      border-color: var(--border-hover);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+      transform: translateY(-2px);
+    }
+
+    .card:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .spotlight-card {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .spotlight-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        600px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        rgba(var(--accent-rgb), 0.05),
+        transparent 40%
+      );
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .spotlight-card:hover::before {
+      opacity: 1;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      background: rgba(var(--accent-rgb), 0.08);
+      color: var(--accent);
+      border: 1px solid rgba(var(--accent-rgb), 0.15);
+    }
+
+    .tag-success {
+      background: rgba(var(--accent-secondary-rgb), 0.08);
+      color: var(--accent-secondary);
+      border-color: rgba(var(--accent-secondary-rgb), 0.15);
+    }
+
+    .tag-warm {
+      background: rgba(var(--accent-warm-rgb), 0.08);
+      color: var(--accent-warm);
+      border-color: rgba(var(--accent-warm-rgb), 0.15);
+    }
+
+    .link {
+      color: var(--accent);
+      text-decoration: none;
+      position: relative;
+      transition: color 0.2s ease;
+    }
+
+    .link::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 0;
+      height: 1.5px;
+      background: var(--accent-hover);
+      transition: width 0.3s ease;
+    }
+
+    .link:hover {
+      color: var(--accent-hover);
+    }
+
+    .link:hover::after {
+      width: 100%;
+    }
+
+    .link:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: 2px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 4px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-warm));
+      border-radius: 999px;
+      transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .grid-2 {
+      display: grid;
+      gap: 24px;
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .grid-3 {
+      display: grid;
+      gap: 24px;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .reveal.in-view {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes warmFloat {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      25% { transform: translate(1.5%, -1%) rotate(0.5deg); }
+      50% { transform: translate(-1%, 1.5%) rotate(-0.3deg); }
+      75% { transform: translate(0.5%, -1.5%) rotate(0.3deg); }
+    }
+
+    @keyframes typing {
+      from { width: 0; }
+      to { width: 100%; }
+    }
+
+    @keyframes blink {
+      50% { border-color: transparent; }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    @keyframes slideInLeft {
+      from { opacity: 0; transform: translateX(-20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes slideInRight {
+      from { opacity: 0; transform: translateX(20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes radarDraw {
+      from { stroke-dashoffset: 1000; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .reveal {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    .nav {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      z-index: 100;
+      padding: 16px 0;
+      background: transparent;
+      backdrop-filter: none;
+      border-bottom: 1px solid transparent;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .nav.scrolled {
+      background: rgba(var(--bg-rgb), 0.9);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom-color: var(--border);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      padding: 12px 0;
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-logo {
+      font-family: 'Playfair Display', 'Noto Serif SC', serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-logo-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-warm));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .nav-link {
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: color 0.2s ease;
+      text-decoration: none;
+    }
+
+    .nav-link:hover {
+      color: var(--accent);
+    }
+
+    .nav-link:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
+      border-radius: 4px;
+    }
+
+    .nav-cta {
+      padding: 8px 20px;
+      font-size: 0.875rem;
+    }
+
+    .nav-mobile-toggle {
+      display: none;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 8px;
+    }
+
+    .nav-mobile-toggle svg {
+      width: 24px;
+      height: 24px;
+      color: var(--text);
+    }
+
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .hero-bg::before {
+      content: '';
+      position: absolute;
+      width: 150%;
+      height: 150%;
+      top: -25%;
+      left: -25%;
+      background:
+        radial-gradient(ellipse at 20% 50%, rgba(var(--accent-rgb), 0.06) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 50%, rgba(var(--accent-warm-rgb), 0.05) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 80%, rgba(var(--accent-secondary-rgb), 0.04) 0%, transparent 50%);
+      animation: warmFloat 25s ease-in-out infinite;
+    }
+
+    .hero-bg::after {
+      content: '';
+      position: absolute;
+      top: 20%;
+      right: -10%;
+      width: 500px;
+      height: 500px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(var(--accent-warm-rgb), 0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 720px;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 24px;
+      padding: 6px 16px;
+      background: var(--surface-warm);
+      border: 1px solid rgba(var(--accent-rgb), 0.12);
+      border-radius: 999px;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--accent);
+      animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .hero-eyebrow-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    .hero-title {
+      margin-bottom: 24px;
+      animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+    }
+
+    .hero-title .accent-word {
+      color: var(--accent);
+      position: relative;
+    }
+
+    .hero-desc {
+      font-size: 1.125rem;
+      line-height: 1.7;
+      color: var(--text-secondary);
+      margin-bottom: 40px;
+      max-width: 560px;
+      animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
+    }
+
+    .hero-visual {
+      position: absolute;
+      right: -5%;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 480px;
+      z-index: 1;
+      animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.4s both;
+    }
+
+    .hero-card-stack {
+      position: relative;
+      height: 400px;
+    }
+
+    .hero-card {
+      position: absolute;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+      transition: transform 0.3s ease;
+    }
+
+    .hero-card-1 {
+      top: 0;
+      left: 0;
+      width: 320px;
+      transform: rotate(-3deg);
+    }
+
+    .hero-card-2 {
+      top: 60px;
+      left: 80px;
+      width: 300px;
+      transform: rotate(2deg);
+      z-index: 2;
+    }
+
+    .hero-card-3 {
+      top: 120px;
+      left: 40px;
+      width: 280px;
+      transform: rotate(-1deg);
+      z-index: 3;
+    }
+
+    .hero-card-label {
+      font-size: 0.6875rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .hero-card-text {
+      font-size: 0.875rem;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+
+    .hero-card-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-warm));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 0.75rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .hero-card-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .hero-card-name {
+      font-weight: 600;
+      font-size: 0.875rem;
+      color: var(--text);
+    }
+
+    .hero-card-role {
+      font-size: 0.75rem;
+      color: var(--text-tertiary);
+    }
+
+    .how-it-works {
+      background: var(--surface-alt);
+    }
+
+    .how-header {
+      text-align: center;
+      margin-bottom: 64px;
+    }
+
+    .how-header .label {
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    .how-header .section-h2 {
+      margin-bottom: 16px;
+    }
+
+    .how-header p {
+      color: var(--text-secondary);
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .how-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+      position: relative;
+    }
+
+    .how-steps::before {
+      content: '';
+      position: absolute;
+      top: 48px;
+      left: 16.67%;
+      right: 16.67%;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-warm), var(--accent-secondary));
+      opacity: 0.2;
+    }
+
+    .how-step {
+      text-align: center;
+      position: relative;
+    }
+
+    .how-step-number {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 24px;
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--accent);
+      position: relative;
+      z-index: 1;
+      transition: all 0.3s ease;
+    }
+
+    .how-step:hover .how-step-number {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.1);
+    }
+
+    .how-step-title {
+      font-family: 'DM Sans', 'Noto Sans SC', sans-serif;
+      font-size: 1.125rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: var(--text);
+    }
+
+    .how-step-desc {
+      font-size: 0.9375rem;
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+
+    .mode-section {
+      background: var(--bg);
+    }
+
+    .mode-header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    .mode-header .label {
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    .mode-header .section-h2 {
+      margin-bottom: 16px;
+    }
+
+    .mode-header p {
+      color: var(--text-secondary);
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .mode-cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .mode-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 36px 28px;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mode-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-warm));
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .mode-card:hover {
+      border-color: var(--accent);
+      box-shadow: 0 8px 32px rgba(var(--accent-rgb), 0.1);
+      transform: translateY(-4px);
+    }
+
+    .mode-card:hover::before {
+      opacity: 1;
+    }
+
+    .mode-card.selected {
+      border-color: var(--accent);
+      box-shadow: 0 8px 32px rgba(var(--accent-rgb), 0.12);
+    }
+
+    .mode-card.selected::before {
+      opacity: 1;
+    }
+
+    .mode-card-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      font-size: 1.5rem;
+    }
+
+    .mode-card-icon-ai {
+      background: rgba(var(--accent-rgb), 0.08);
+      color: var(--accent);
+    }
+
+    .mode-card-icon-game {
+      background: rgba(var(--accent-warm-rgb), 0.08);
+      color: var(--accent-warm);
+    }
+
+    .mode-card-title {
+      font-family: 'DM Sans', 'Noto Sans SC', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .mode-card-desc {
+      font-size: 0.9375rem;
+      line-height: 1.6;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+    }
+
+    .mode-card-features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mode-card-features li {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mode-card-features li::before {
+      content: '';
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: rgba(var(--accent-secondary-rgb), 0.1);
+      flex-shrink: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%232C7A5F'%3E%3Cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3E%3C/svg%3E");
+    }
+
+    .mode-card-badge {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+    }
+
+    .chat-section {
+      background: var(--surface-alt);
+    }
+
+    .chat-header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    .chat-header .label {
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    .chat-header .section-h2 {
+      margin-bottom: 16px;
+    }
+
+    .chat-header p {
+      color: var(--text-secondary);
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .chat-container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04);
+    }
+
+    .chat-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+
+    .chat-topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .chat-topbar-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-warm));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .chat-topbar-info h4 {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .chat-topbar-info span {
+      font-size: 0.75rem;
+      color: var(--accent-secondary);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .chat-topbar-info span::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-secondary);
+    }
+
+    .chat-topbar-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .chat-topbar-btn {
+      padding: 6px 14px;
+      font-size: 0.75rem;
+      border-radius: 8px;
+    }
+
+    .chat-messages {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-height: 360px;
+      max-height: 480px;
+      overflow-y: auto;
+    }
+
+    .chat-bubble {
+      max-width: 80%;
+      padding: 14px 18px;
+      border-radius: 18px;
+      font-size: 0.9375rem;
+      line-height: 1.65;
+      letter-spacing: 0.01em;
+    }
+
+    .chat-bubble-ai {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+      color: var(--text);
+      align-self: flex-start;
+      animation: slideInLeft 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .chat-bubble-user {
+      background: rgba(var(--accent-rgb), 0.08);
+      border: 1px solid rgba(var(--accent-rgb), 0.12);
+      border-bottom-right-radius: 4px;
+      color: var(--text);
+      align-self: flex-end;
+      animation: slideInRight 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .chat-bubble-game-me {
+      background: rgba(var(--accent-warm-rgb), 0.06);
+      border: 1px solid rgba(var(--accent-warm-rgb), 0.15);
+      border-bottom-left-radius: 4px;
+      color: var(--text);
+      align-self: flex-start;
+      animation: slideInLeft 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .chat-bubble-sender {
+      font-size: 0.6875rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .chat-bubble-ai .chat-bubble-sender {
+      color: var(--accent);
+    }
+
+    .chat-bubble-game-me .chat-bubble-sender {
+      color: var(--accent-warm);
+    }
+
+    .chat-bubble-typing {
+      display: flex;
+      gap: 4px;
+      padding: 14px 18px;
+    }
+
+    .chat-bubble-typing span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--text-tertiary);
+      animation: pulse 1.4s ease-in-out infinite;
+    }
+
+    .chat-bubble-typing span:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    .chat-bubble-typing span:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+
+    .chat-input-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 24px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .chat-input {
+      flex: 1;
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-family: 'DM Sans', 'Noto Sans SC', sans-serif;
+      font-size: 0.9375rem;
+      background: var(--surface-alt);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .chat-input:focus {
+      border-color: var(--accent);
+    }
+
+    .chat-input::placeholder {
+      color: var(--text-tertiary);
+    }
+
+    .chat-send-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: white;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .chat-send-btn:hover {
+      background: var(--accent-hover);
+      transform: scale(1.05);
+    }
+
+    .chat-send-btn:active {
+      transform: scale(0.95);
+    }
+
+    .chat-send-btn svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .chat-mode-toggle {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      background: var(--surface-alt);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .chat-mode-btn {
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      background: transparent;
+      color: var(--text-secondary);
+      transition: all 0.2s ease;
+    }
+
+    .chat-mode-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+
+    .chat-mode-btn:hover:not(.active) {
+      color: var(--text);
+    }
+
+    .chat-progress {
+      padding: 0 24px 16px;
+    }
+
+    .chat-progress-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .chat-progress-info span {
+      font-size: 0.75rem;
+      color: var(--text-tertiary);
+    }
+
+    .results-section {
+      background: var(--bg);
+    }
+
+    .results-header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    .results-header .label {
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    .results-header .section-h2 {
+      margin-bottom: 16px;
+    }
+
+    .results-header p {
+      color: var(--text-secondary);
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .result-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .result-card-full {
+      grid-column: 1 / -1;
+    }
+
+    .result-type-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 20px;
+      background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.08), rgba(var(--accent-warm-rgb), 0.08));
+      border: 1px solid rgba(var(--accent-rgb), 0.15);
+      border-radius: 999px;
+      font-family: 'Playfair Display', 'Noto Serif SC', serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+
+    .result-type-desc {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--text-secondary);
+    }
+
+    .radar-chart {
+      width: 100%;
+      max-width: 320px;
+      margin: 0 auto;
+      display: block;
+    }
+
+    .radar-label {
+      font-family: 'DM Sans', 'Noto Sans SC', sans-serif;
+      font-size: 0.75rem;
+      fill: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .radar-value {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.6875rem;
+      fill: var(--accent);
+      font-weight: 600;
+    }
+
+    .result-report-title {
+      font-family: 'DM Sans', 'Noto Sans SC', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .result-report-title svg {
+      width: 18px;
+      height: 18px;
+      color: var(--accent);
+    }
+
+    .result-report-text {
+      font-size: 0.9375rem;
+      line-height: 1.7;
+      color: var(--text-secondary);
+    }
+
+    .portrait-preview {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .portrait-img {
+      width: 160px;
+      height: 200px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.1), rgba(var(--accent-warm-rgb), 0.08));
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .portrait-img svg {
+      width: 64px;
+      height: 64px;
+      color: var(--accent);
+      opacity: 0.4;
+    }
+
+    .portrait-info h4 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .portrait-info p {
+      font-size: 0.875rem;
+      line-height: 1.6;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    .mailbox-section {
+      background: var(--surface-alt);
+    }
+
+    .mailbox-header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    .mailbox-header .label {
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    .mailbox-header .section-h2 {
+      margin-bottom: 16px;
+    }
+
+    .mailbox-header p {
+      color: var(--text-secondary);
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .mailbox-demo {
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    .mailbox-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04);
+    }
+
+    .mailbox-question {
+      padding: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .mailbox-question-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--text-tertiary);
+      margin-bottom: 8px;
+    }
+
+    .mailbox-question-text {
+      font-size: 1.0625rem;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .mailbox-answers {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .mailbox-answer {
+      padding: 24px;
+    }
+
+    .mailbox-answer:first-child {
+      border-right: 1px solid var(--border);
+    }
+
+    .mailbox-answer-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      margin-bottom: 12px;
+    }
+
+    .mailbox-answer-label-real {
+      background: rgba(var(--accent-rgb), 0.08);
+      color: var(--accent);
+    }
+
+    .mailbox-answer-label-game {
+      background: rgba(var(--accent-warm-rgb), 0.08);
+      color: var(--accent-warm);
+    }
+
+    .mailbox-answer-text {
+      font-size: 0.9375rem;
+      line-height: 1.65;
+      color: var(--text-secondary);
+    }
+
+    .mailbox-answer-locked {
+      position: relative;
+    }
+
+    .mailbox-answer-locked .mailbox-answer-text {
+      filter: blur(4px);
+      user-select: none;
+    }
+
+    .mailbox-answer-locked::after {
+      content: '先查看本我回答';
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--accent-warm);
+      background: rgba(var(--accent-warm-rgb), 0.04);
+      border-radius: 8px;
+    }
+
+    .cta-section {
+      background: var(--bg);
+      text-align: center;
+    }
+
+    .cta-content {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .cta-content .section-h2 {
+      margin-bottom: 16px;
+    }
+
+    .cta-content p {
+      color: var(--text-secondary);
+      margin-bottom: 32px;
+      font-size: 1.0625rem;
+    }
+
+    .cta-actions {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .footer {
+      padding: 48px 0 32px;
+      border-top: 1px solid var(--border);
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .footer-logo {
+      font-family: 'Playfair Display', 'Noto Serif SC', serif;
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .footer-copy {
+      font-size: 0.8125rem;
+      color: var(--text-tertiary);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 24px;
+    }
+
+    .footer-links a {
+      font-size: 0.8125rem;
+      color: var(--text-tertiary);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .footer-links a:hover {
+      color: var(--accent);
+    }
+
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-warm));
+      z-index: 1000;
+      transform-origin: left;
+      transform: scaleX(0);
+      transition: transform 0.1s linear;
+    }
+
+    @media (max-width: 1024px) {
+      .hero-visual {
+        display: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      :root {
+        font-size: 15px;
+      }
+
+      .hero-h1 {
+        font-size: 2.25rem;
+      }
+
+      .section-h2 {
+        font-size: 1.5rem;
+      }
+
+      .section-padding {
+        padding: 48px 0;
+      }
+
+      .container {
+        padding: 0 20px;
+      }
+
+      .grid-2, .grid-3 {
+        grid-template-columns: 1fr;
+      }
+
+      .how-steps {
+        grid-template-columns: 1fr;
+        gap: 48px;
+      }
+
+      .how-steps::before {
+        display: none;
+      }
+
+      .mode-cards {
+        grid-template-columns: 1fr;
+      }
+
+      .results-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .result-card-full {
+        grid-column: 1;
+      }
+
+      .portrait-preview {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .mailbox-answers {
+        grid-template-columns: 1fr;
+      }
+
+      .mailbox-answer:first-child {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      .nav-mobile-toggle {
+        display: block;
+      }
+
+      .chat-bubble {
+        max-width: 90%;
+      }
+
+      .hero-actions {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .footer-inner {
+        flex-direction: column;
+        gap: 16px;
+        text-align: center;
+      }
+
+      .footer-links {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="scroll-progress" id="scrollProgress"></div>
+
+  <nav class="nav" id="mainNav">
+    <div class="container">
+      <div class="nav-inner">
+        <a href="#" class="nav-logo">
+          <div class="nav-logo-icon">雾</div>
+          雾中我
+        </a>
+        <div class="nav-links">
+          <a href="#how" class="nav-link">如何运作</a>
+          <a href="#mode" class="nav-link">选择模式</a>
+          <a href="#chat" class="nav-link">对话体验</a>
+          <a href="#results" class="nav-link">人格画像</a>
+          <a href="#mailbox" class="nav-link">信箱</a>
+          <a href="#mode" class="btn btn-primary nav-cta">开始探索</a>
+        </div>
+        <button class="nav-mobile-toggle" id="mobileToggle" aria-label="菜单">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 12h18M3 6h18M3 18h18"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <section class="hero" id="hero">
+    <div class="hero-bg"></div>
+    <div class="container">
+      <div class="hero-content">
+        <div class="hero-eyebrow">
+          <span class="hero-eyebrow-dot"></span>
+          AI 驱动的游戏人格探索
+        </div>
+        <h1 class="hero-h1 hero-title">
+          游戏中的你，<br>和现实中的你<br>是<span class="accent-word">同一个人</span>吗？
+        </h1>
+        <p class="hero-desc">
+          通过自然语言对话，探索你在游戏世界中展现的人格。不是冰冷的问卷勾选，而是一场温暖的自我对话。
+        </p>
+        <div class="hero-actions">
+          <a href="#mode" class="btn btn-primary btn-lg">开始人格探索</a>
+          <a href="#how" class="btn btn-ghost btn-lg">了解更多</a>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-card-stack">
+          <div class="hero-card hero-card-1">
+            <div class="hero-card-header">
+              <div class="hero-card-avatar">雾</div>
+              <div>
+                <div class="hero-card-name">游戏我</div>
+                <div class="hero-card-role">AI 访谈者</div>
+              </div>
+            </div>
+            <div class="hero-card-label">阶段性反馈</div>
+            <div class="hero-card-text">听起来你在游戏中更倾向于冒险和探索，而不是按部就班地完成任务…</div>
+          </div>
+          <div class="hero-card hero-card-2">
+            <div class="hero-card-label">人格标签</div>
+            <div class="hero-card-text" style="display:flex;gap:8px;flex-wrap:wrap;">
+              <span class="tag">冒险家</span>
+              <span class="tag tag-warm">社交型</span>
+              <span class="tag tag-success">直觉型</span>
+            </div>
+          </div>
+          <div class="hero-card hero-card-3">
+            <div class="hero-card-label">对话进度</div>
+            <div class="progress-bar" style="margin-top:8px;">
+              <div class="progress-bar-fill" style="width:65%;"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-top:8px;">
+              <span style="font-size:0.75rem;color:var(--text-tertiary);">约 3 个问题剩余</span>
+              <span style="font-size:0.75rem;color:var(--accent);">65%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="how-it-works section-padding" id="how">
+    <div class="container">
+      <div class="how-header reveal">
+        <span class="label">如何运作</span>
+        <h2 class="section-h2">三步发现你的游戏人格</h2>
+        <p>不是勾选问卷，而是像和朋友聊天一样自然地聊出自己</p>
+      </div>
+      <div class="how-steps stagger-reveal">
+        <div class="how-step reveal">
+          <div class="how-step-number">1</div>
+          <h3 class="how-step-title">对话访谈</h3>
+          <p class="how-step-desc">和 AI 进行自然语言对话，聊聊你在游戏中的经历、选择和感受。可以自由聊天，也可以按结构化问卷推进。</p>
+        </div>
+        <div class="how-step reveal">
+          <div class="how-step-number">2</div>
+          <h3 class="how-step-title">人格画像</h3>
+          <p class="how-step-desc">AI 根据对话内容分析你的游戏人格，生成人格标签、多维画像图和个性化分析报告。</p>
+        </div>
+        <div class="how-step reveal">
+          <div class="how-step-number">3</div>
+          <h3 class="how-step-title">生成肖像</h3>
+          <p class="how-step-desc">基于人格画像和你的面容照片，生成专属的游戏人格肖像——游戏中的你长什么样？</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="mode-section section-padding" id="mode">
+    <div class="container">
+      <div class="mode-header reveal">
+        <span class="label">选择模式</span>
+        <h2 class="section-h2">你想怎么探索？</h2>
+        <p>两种模式，两种深度。你可以随时切换。</p>
+      </div>
+      <div class="mode-cards stagger-reveal">
+        <div class="mode-card reveal" id="modeA" onclick="selectMode('A')">
+          <div class="mode-card-icon mode-card-icon-ai">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <h3 class="mode-card-title">纯 AI 访谈</h3>
+          <p class="mode-card-desc">和 AI 进行一对一对话，自由探索你在游戏中的人格。轻松、私密、无压力。</p>
+          <ul class="mode-card-features">
+            <li>自由对话 + 结构化问卷可切换</li>
+            <li>AI 灵活追问，捕捉关键信息</li>
+            <li>阶段性反馈，感受被理解</li>
+            <li>随时暂停，下次继续</li>
+          </ul>
+        </div>
+        <div class="mode-card reveal" id="modeB" onclick="selectMode('B')">
+          <span class="mode-card-badge tag tag-warm">推荐</span>
+          <div class="mode-card-icon mode-card-icon-game">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+          </div>
+          <h3 class="mode-card-title">游戏我介入</h3>
+          <p class="mode-card-desc">AI 以创建者的视角参与对话，提供另一个角度的洞察。你随时可以召唤「游戏我」获取不同视角。</p>
+          <ul class="mode-card-features">
+            <li>包含纯 AI 访谈全部功能</li>
+            <li>可召唤「游戏我」获取第二视角</li>
+            <li>双视角对照，发现认知偏差</li>
+            <li>信箱功能：向本我和游戏我提问</li>
+          </ul>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:40px;" class="reveal">
+        <a href="#chat" class="btn btn-primary btn-lg" id="startBtn">开始访谈</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="chat-section section-padding" id="chat">
+    <div class="container">
+      <div class="chat-header reveal">
+        <span class="label">对话体验</span>
+        <h2 class="section-h2">像聊天一样自然</h2>
+        <p>AI 会根据你的回答灵活追问，不拘泥于固定流程</p>
+      </div>
+      <div class="chat-container reveal">
+        <div class="chat-topbar">
+          <div class="chat-topbar-left">
+            <div class="chat-topbar-avatar">雾</div>
+            <div class="chat-topbar-info">
+              <h4>游戏我</h4>
+              <span>在线</span>
+            </div>
+          </div>
+          <div class="chat-topbar-actions">
+            <div class="chat-mode-toggle">
+              <button class="chat-mode-btn active" onclick="switchChatMode(this, 'free')">自由对话</button>
+              <button class="chat-mode-btn" onclick="switchChatMode(this, 'structured')">结构化问卷</button>
+            </div>
+            <button class="btn btn-warm chat-topbar-btn" id="summonBtn" onclick="summonGameMe()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px"><path d="M12 5v14M5 12h14"/></svg>
+              召唤游戏我
+            </button>
+          </div>
+        </div>
+        <div class="chat-progress">
+          <div class="chat-progress-info">
+            <span>访谈进度</span>
+            <span>约 5 个问题剩余</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-bar-fill" style="width: 45%;"></div>
+          </div>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+          <div class="chat-bubble chat-bubble-ai">
+            <span class="chat-bubble-sender">游戏我</span>
+            你好！我是「游戏我」，很高兴认识你。在我们开始之前，我想先了解一下——你最近在玩什么游戏？是什么吸引你开始玩它的？
+          </div>
+          <div class="chat-bubble chat-bubble-user">
+            最近在玩艾尔登法环，主要是朋友推荐说这游戏特别有挑战性，我就想试试自己能不能打过去。
+          </div>
+          <div class="chat-bubble chat-bubble-ai">
+            <span class="chat-bubble-sender">游戏我</span>
+            挑战性吸引你——这很有意思。那你在游戏里遇到打不过的 Boss 时，你的第一反应是什么？是反复尝试，还是先去别的地方探索？
+          </div>
+          <div class="chat-bubble chat-bubble-user">
+            我会先去别的地方逛逛，升级一下再回来打。不过有时候也会上头，连续尝试好几次。
+          </div>
+          <div class="chat-bubble chat-bubble-ai">
+            <span class="chat-bubble-sender">游戏我</span>
+            听起来你在游戏中既理性又有冲劲——会策略性地选择先提升自己，但面对挑战时也不会轻易放弃。这种「先退后进」的方式，在现实生活中你也这样吗？
+          </div>
+        </div>
+        <div class="chat-input-area">
+          <input type="text" class="chat-input" placeholder="说说你在游戏中的感受…" id="chatInput" aria-label="输入消息">
+          <button class="chat-send-btn" onclick="sendMessage()" aria-label="发送">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="results-section section-padding" id="results">
+    <div class="container">
+      <div class="results-header reveal">
+        <span class="label">人格画像</span>
+        <h2 class="section-h2">发现游戏中的你</h2>
+        <p>访谈结束后，你将获得完整的人格分析结果</p>
+      </div>
+      <div class="results-grid">
+        <div class="result-card result-card-full reveal">
+          <div class="result-type-badge">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            游戏中的冒险家
+          </div>
+          <p class="result-type-desc">
+            你在游戏中展现出强烈的探索欲和冒险精神。面对未知时，你的第一反应是好奇而非恐惧；遇到困难时，你会策略性地调整而非硬刚。你在游戏社交中偏向主动，但更享受小圈子的深度互动。
+          </p>
+        </div>
+        <div class="result-card reveal">
+          <h3 style="font-size:1rem;font-weight:600;margin-bottom:20px;color:var(--text);">多维人格画像</h3>
+          <svg class="radar-chart" viewBox="0 0 300 280" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="radarFill" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style="stop-color:rgba(196,92,60,0.2)"/>
+                <stop offset="100%" style="stop-color:rgba(232,152,48,0.2)"/>
+              </linearGradient>
+              <linearGradient id="radarStroke" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style="stop-color:var(--accent)"/>
+                <stop offset="100%" style="stop-color:var(--accent-warm)"/>
+              </linearGradient>
+            </defs>
+            <polygon points="150,40 250,100 230,210 70,210 50,100" fill="none" stroke="var(--border)" stroke-width="1"/>
+            <polygon points="150,70 225,115 210,195 90,195 75,115" fill="none" stroke="var(--border)" stroke-width="1"/>
+            <polygon points="150,100 200,130 190,180 110,180 100,130" fill="none" stroke="var(--border)" stroke-width="1"/>
+            <polygon points="150,55 240,108 218,205 82,205 60,108" fill="url(#radarFill)" stroke="url(#radarStroke)" stroke-width="2" stroke-dasharray="1000" style="animation:radarDraw 2s ease forwards"/>
+            <circle cx="150" cy="55" r="4" fill="var(--accent)"/>
+            <circle cx="240" cy="108" r="4" fill="var(--accent)"/>
+            <circle cx="218" cy="205" r="4" fill="var(--accent-warm)"/>
+            <circle cx="82" cy="205" r="4" fill="var(--accent-warm)"/>
+            <circle cx="60" cy="108" r="4" fill="var(--accent)"/>
+            <text x="150" y="28" text-anchor="middle" class="radar-label">冒险性</text>
+            <text x="262" y="105" text-anchor="start" class="radar-label">社交性</text>
+            <text x="240" y="225" text-anchor="start" class="radar-label">策略性</text>
+            <text x="60" y="225" text-anchor="end" class="radar-label">竞争性</text>
+            <text x="38" y="105" text-anchor="end" class="radar-label">探索性</text>
+            <text x="150" y="50" text-anchor="middle" class="radar-value">92</text>
+            <text x="245" y="103" text-anchor="start" class="radar-value">68</text>
+            <text x="222" y="200" text-anchor="start" class="radar-value">78</text>
+            <text x="78" y="200" text-anchor="end" class="radar-value">55</text>
+            <text x="55" y="103" text-anchor="end" class="radar-value">88</text>
+          </svg>
+        </div>
+        <div class="result-card reveal">
+          <div class="result-report-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            AI 分析报告
+          </div>
+          <p class="result-report-text">
+            你在游戏中的决策风格呈现「策略冒险型」特征——你愿意承担风险，但会先做好充分准备。你的社交模式偏向「深度小圈子」，比起大型公会活动，你更享受和几个好友的默契配合。值得注意的是，你在游戏中的竞争性低于冒险性，说明你更享受过程而非胜负。
+          </p>
+          <div style="margin-top:20px;display:flex;gap:8px;flex-wrap:wrap;">
+            <span class="tag">策略冒险型</span>
+            <span class="tag tag-warm">深度社交</span>
+            <span class="tag tag-success">过程导向</span>
+          </div>
+        </div>
+        <div class="result-card result-card-full reveal">
+          <div class="result-report-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            游戏人格肖像
+          </div>
+          <div class="portrait-preview">
+            <div class="portrait-img">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </div>
+            <div class="portrait-info">
+              <h4>生成你的游戏人格肖像</h4>
+              <p>基于你的人格画像和面容照片，AI 将为你生成独一无二的游戏人格肖像。提示词由系统根据人格结果自动生成，你可以微调风格。</p>
+              <button class="btn btn-warm" onclick="alert('原型演示：肖像生成功能即将上线')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                上传面容照片
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="mailbox-section section-padding" id="mailbox">
+    <div class="container">
+      <div class="mailbox-header reveal">
+        <span class="label">信箱</span>
+        <h2 class="section-h2">向本我和游戏我提问</h2>
+        <p>同一个问题，两种视角的回答。先看到本我的回答，才能解锁游戏我的回答。</p>
+      </div>
+      <div class="mailbox-demo reveal">
+        <div class="mailbox-card">
+          <div class="mailbox-question">
+            <div class="mailbox-question-label">你的提问</div>
+            <div class="mailbox-question-text">"在游戏中，我更像是领导者还是追随者？"</div>
+          </div>
+          <div class="mailbox-answers">
+            <div class="mailbox-answer">
+              <div class="mailbox-answer-label mailbox-answer-label-real">本我的回答</div>
+              <div class="mailbox-answer-text">
+                我觉得你更像是一个「安静的领导者」——你不一定会站在最前面发号施令，但团队遇到困难时，你总是那个提出关键建议的人。你用行动而非言语来引领方向。
+              </div>
+            </div>
+            <div class="mailbox-answer mailbox-answer-locked" id="gameMeAnswer">
+              <div class="mailbox-answer-label mailbox-answer-label-game">游戏我的回答</div>
+              <div class="mailbox-answer-text">
+                从我的观察来看，你在游戏中展现的领导力更偏向「先锋型」——你不是在后方指挥，而是冲在最前面用实际行动开路。别人跟随你，不是因为你说什么，而是因为你在做什么。
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="text-align:center;margin-top:24px;">
+          <button class="btn btn-warm" onclick="unlockGameMe()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            查看游戏我的回答
+          </button>
+          <p style="font-size:0.8125rem;color:var(--text-tertiary);margin-top:8px;">点击后可查看游戏我的视角</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-section section-padding">
+    <div class="container">
+      <div class="cta-content reveal">
+        <h2 class="section-h2">准备好遇见游戏中的自己了吗？</h2>
+        <p>不是冰冷的问卷，而是一场温暖的自我对话。</p>
+        <div class="cta-actions">
+          <a href="#mode" class="btn btn-primary btn-lg">开始人格探索</a>
+          <a href="#how" class="btn btn-ghost btn-lg">了解更多</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-logo">
+          <div class="nav-logo-icon" style="width:24px;height:24px;font-size:0.625rem;">雾</div>
+          雾中我
+        </div>
+        <div class="footer-links">
+          <a href="#">隐私政策</a>
+          <a href="#">使用条款</a>
+          <a href="#">关于我们</a>
+          <a href="#">联系方式</a>
+        </div>
+        <div class="footer-copy">&copy; 2026 雾中我 · AI游戏人格探索</div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js"></script>
+  <script>
+    gsap.registerPlugin(ScrollTrigger);
+
+    function initScrollReveal() {
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(e => {
+          if (e.isIntersecting) {
+            e.target.classList.add('in-view');
+            obs.unobserve(e.target);
+          }
+        });
+      }, { threshold: 0.15 });
+      document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+    }
+
+    function initStaggerReveal() {
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(e => {
+          if (!e.isIntersecting) return;
+          const children = e.target.children;
+          Array.from(children).forEach((child, i) => {
+            child.style.transitionDelay = `${Math.min(i * 0.12, 0.6)}s`;
+          });
+          e.target.classList.add('in-view');
+          obs.unobserve(e.target);
+        });
+      }, { threshold: 0.1 });
+      document.querySelectorAll('.stagger-reveal').forEach(el => obs.observe(el));
+    }
+
+    function initNavScroll() {
+      const nav = document.getElementById('mainNav');
+      window.addEventListener('scroll', () => {
+        nav.classList.toggle('scrolled', window.scrollY > 50);
+      }, { passive: true });
+    }
+
+    function initScrollProgress() {
+      const bar = document.getElementById('scrollProgress');
+      window.addEventListener('scroll', () => {
+        const pct = window.scrollY / (document.body.scrollHeight - window.innerHeight);
+        bar.style.transform = `scaleX(${pct})`;
+      }, { passive: true });
+    }
+
+    function initSpotlightCards() {
+      document.querySelectorAll('.spotlight-card').forEach(card => {
+        card.addEventListener('mousemove', (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          card.style.setProperty('--mouse-x', `${x}px`);
+          card.style.setProperty('--mouse-y', `${y}px`);
+        });
+      });
+    }
+
+    let selectedMode = null;
+
+    function selectMode(mode) {
+      selectedMode = mode;
+      document.getElementById('modeA').classList.toggle('selected', mode === 'A');
+      document.getElementById('modeB').classList.toggle('selected', mode === 'B');
+    }
+
+    function switchChatMode(btn, mode) {
+      btn.parentElement.querySelectorAll('.chat-mode-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function summonGameMe() {
+      const messages = document.getElementById('chatMessages');
+      const bubble = document.createElement('div');
+      bubble.className = 'chat-bubble chat-bubble-game-me';
+      bubble.innerHTML = '<span class="chat-bubble-sender">游戏我 · 第二视角</span>从我的观察来看，你在面对挑战时有一种独特的节奏——你会先退一步观察，然后找到最适合自己的方式再推进。这种「弹性冒险」的方式，其实比单纯的勇敢更有智慧。';
+      messages.appendChild(bubble);
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    function sendMessage() {
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const messages = document.getElementById('chatMessages');
+
+      const userBubble = document.createElement('div');
+      userBubble.className = 'chat-bubble chat-bubble-user';
+      userBubble.textContent = text;
+      messages.appendChild(userBubble);
+
+      input.value = '';
+      messages.scrollTop = messages.scrollHeight;
+
+      setTimeout(() => {
+        const typingBubble = document.createElement('div');
+        typingBubble.className = 'chat-bubble chat-bubble-ai chat-bubble-typing';
+        typingBubble.innerHTML = '<span></span><span></span><span></span>';
+        typingBubble.id = 'typingIndicator';
+        messages.appendChild(typingBubble);
+        messages.scrollTop = messages.scrollHeight;
+
+        setTimeout(() => {
+          const typing = document.getElementById('typingIndicator');
+          if (typing) typing.remove();
+
+          const aiBubble = document.createElement('div');
+          aiBubble.className = 'chat-bubble chat-bubble-ai';
+          aiBubble.innerHTML = '<span class="chat-bubble-sender">游戏我</span>这很有意思，你提到的这种感受其实反映了一种深层的游戏动机——你在游戏中追求的不只是胜利，而是一种「自我验证」。想继续聊聊这个话题吗？';
+          messages.appendChild(aiBubble);
+          messages.scrollTop = messages.scrollHeight;
+        }, 1500);
+      }, 500);
+    }
+
+    document.getElementById('chatInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') sendMessage();
+    });
+
+    function unlockGameMe() {
+      const answer = document.getElementById('gameMeAnswer');
+      answer.classList.remove('mailbox-answer-locked');
+    }
+
+    document.getElementById('mobileToggle').addEventListener('click', () => {
+      const links = document.querySelector('.nav-links');
+      links.style.display = links.style.display === 'flex' ? 'none' : 'flex';
+      links.style.position = 'absolute';
+      links.style.top = '100%';
+      links.style.left = '0';
+      links.style.right = '0';
+      links.style.flexDirection = 'column';
+      links.style.padding = '16px';
+      links.style.background = 'rgba(var(--bg-rgb), 0.95)';
+      links.style.backdropFilter = 'blur(14px)';
+      links.style.borderBottom = '1px solid var(--border)';
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initScrollReveal();
+      initStaggerReveal();
+      initNavScroll();
+      initScrollProgress();
+      initSpotlightCards();
+    });
+  </script>
+</body>
+</html>
